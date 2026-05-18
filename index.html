@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Semáforo Tecnológico — Ética Profesional</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green: #00C896;
+  --green-dark: #009670;
+  --green-glow: rgba(0,200,150,0.25);
+  --amber: #FFB830;
+  --amber-dark: #E09000;
+  --amber-glow: rgba(255,184,48,0.25);
+  --red: #FF4B6E;
+  --red-dark: #CC2045;
+  --red-glow: rgba(255,75,110,0.25);
+  --bg: #0A0D14;
+  --surface: #111621;
+  --surface2: #181E2C;
+  --border: rgba(255,255,255,0.07);
+  --border-soft: rgba(255,255,255,0.04);
+  --text: #F0F2F8;
+  --text-muted: #7A8299;
+  --text-dim: #3D4560;
+  --accent: #00C896;
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── Background grid ── */
+body::before {
+  content:'';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+body::after {
+  content:'';
+  position: fixed;
+  top: -30%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 700px;
+  height: 600px;
+  background: radial-gradient(ellipse, rgba(0,200,150,0.07) 0%, transparent 65%);
+  pointer-events: none;
+  z-index: 0;
+  transition: background 0.8s ease;
+}
+body.state-amber::after { background: radial-gradient(ellipse, rgba(255,184,48,0.07) 0%, transparent 65%); }
+body.state-red::after   { background: radial-gradient(ellipse, rgba(255,75,110,0.07) 0%, transparent 65%); }
+body.state-green::after { background: radial-gradient(ellipse, rgba(0,200,150,0.07) 0%, transparent 65%); }
+
+/* ── Layout ── */
+#app {
+  position: relative;
+  z-index: 1;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+  min-height: 100vh;
+}
+
+/* ── Header ── */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-light {
+  width: 36px;
+  height: 86px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  padding: 6px 0;
+}
+
+.logo-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  opacity: 0.2;
+  transition: opacity 0.5s, box-shadow 0.5s;
+}
+.logo-dot.g { background: var(--green); }
+.logo-dot.a { background: var(--amber); }
+.logo-dot.r { background: var(--red); }
+.logo-dot.active { opacity: 1; }
+.logo-dot.g.active { box-shadow: 0 0 10px var(--green); }
+.logo-dot.a.active { box-shadow: 0 0 10px var(--amber); }
+.logo-dot.r.active { box-shadow: 0 0 10px var(--red); }
+
+.logo-text {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.logo-text span { color: var(--accent); }
+
+.top-stats {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.stat-pill {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  padding: 6px 14px;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+}
+.stat-pill strong { font-weight: 600; color: var(--text); font-size: 14px; }
+.stat-pill .dot { width: 7px; height: 7px; border-radius: 50%; }
+.stat-pill .dot.green { background: var(--green); box-shadow: 0 0 6px var(--green); }
+.stat-pill .dot.red   { background: var(--red);   box-shadow: 0 0 6px var(--red); }
+
+/* ── Progress ── */
+.progress-section { margin-bottom: 2rem; }
+
+.progress-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+.progress-label { font-size: 12px; color: var(--text-muted); font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; }
+.progress-score {
+  font-family: 'Syne', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+}
+.progress-score span { color: var(--green); font-size: 14px; margin-left: 4px; }
+
+.progress-track {
+  height: 4px;
+  background: var(--surface2);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--green), #00E8B0);
+  border-radius: 99px;
+  transition: width 0.6s cubic-bezier(0.34,1.56,0.64,1);
+  box-shadow: 0 0 10px var(--green-glow);
+}
+
+/* ── Scenario card ── */
+.scenario-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 2rem;
+  margin-bottom: 1.5rem;
+  position: relative;
+  overflow: hidden;
+  animation: fadeUp 0.4s ease;
+}
+
+.scenario-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0.6;
+}
+
+@keyframes fadeUp {
+  from { opacity:0; transform: translateY(16px); }
+  to   { opacity:1; transform: translateY(0); }
+}
+
+.scenario-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 1rem;
+}
+.scenario-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-dim);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.scenario-tag {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+}
+
+.scenario-question {
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--text);
+  margin-bottom: 1.25rem;
+  font-weight: 400;
+}
+
+.principle-ref {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(0,200,150,0.08);
+  border: 1px solid rgba(0,200,150,0.2);
+  border-radius: var(--radius-sm);
+  padding: 6px 12px;
+  font-size: 12px;
+  color: var(--green);
+  font-weight: 500;
+}
+.principle-ref svg { flex-shrink:0; }
+
+/* ── Instruction ── */
+.instruction {
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* ── Traffic buttons ── */
+.traffic-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 1.5rem;
+}
+
+.traffic-btn {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem 1rem 1.25rem;
+  cursor: pointer;
+  text-align: center;
+  background: var(--surface2);
+  transition: transform 0.18s ease, border-color 0.18s, background 0.18s, box-shadow 0.18s;
+  outline: none;
+  overflow: hidden;
+}
+.traffic-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.18s;
+}
+.traffic-btn:hover { transform: translateY(-3px); }
+.traffic-btn:active { transform: scale(0.97); }
+
+.traffic-btn.green:hover,
+.traffic-btn.green:focus { border-color: var(--green); box-shadow: 0 0 0 1px var(--green), 0 8px 32px var(--green-glow); }
+.traffic-btn.amber:hover,
+.traffic-btn.amber:focus { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber), 0 8px 32px var(--amber-glow); }
+.traffic-btn.red:hover,
+.traffic-btn.red:focus   { border-color: var(--red);   box-shadow: 0 0 0 1px var(--red),   0 8px 32px var(--red-glow); }
+
+.traffic-btn:disabled { pointer-events: none; }
+.traffic-btn.selected-correct { border-color: var(--green); box-shadow: 0 0 0 2px var(--green), 0 8px 40px var(--green-glow); background: rgba(0,200,150,0.1); }
+.traffic-btn.selected-wrong   { border-color: var(--red);   box-shadow: 0 0 0 2px var(--red),   0 8px 40px var(--red-glow);   background: rgba(255,75,110,0.1); }
+.traffic-btn.dimmed { opacity: 0.3; }
+.traffic-btn.show-answer { border-color: var(--green); background: rgba(0,200,150,0.06); }
+
+.btn-light-wrap {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 14px;
+  font-size: 26px;
+  transition: transform 0.2s;
+}
+.traffic-btn:hover .btn-light-wrap { transform: scale(1.1); }
+.btn-light-wrap.green { background: rgba(0,200,150,0.15); }
+.btn-light-wrap.amber { background: rgba(255,184,48,0.15); }
+.btn-light-wrap.red   { background: rgba(255,75,110,0.15); }
+
+.btn-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.btn-name.green { color: var(--green); }
+.btn-name.amber { color: var(--amber); }
+.btn-name.red   { color: var(--red); }
+
+.btn-desc {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+/* ── Feedback ── */
+.feedback-card {
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  border: 1px solid;
+  animation: fadeUp 0.35s ease;
+}
+.feedback-card.correct {
+  background: rgba(0,200,150,0.07);
+  border-color: rgba(0,200,150,0.3);
+}
+.feedback-card.wrong {
+  background: rgba(255,75,110,0.07);
+  border-color: rgba(255,75,110,0.3);
+}
+.feedback-card.partial {
+  background: rgba(255,184,48,0.07);
+  border-color: rgba(255,184,48,0.3);
+}
+
+.feedback-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.feedback-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.feedback-icon.correct { background: rgba(0,200,150,0.2); }
+.feedback-icon.wrong   { background: rgba(255,75,110,0.2); }
+.feedback-icon.partial { background: rgba(255,184,48,0.2); }
+
+.feedback-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+}
+.feedback-title.correct { color: var(--green); }
+.feedback-title.wrong   { color: var(--red); }
+.feedback-title.partial { color: var(--amber); }
+
+.feedback-body {
+  font-size: 14px;
+  line-height: 1.7;
+  color: rgba(240,242,248,0.8);
+}
+
+.principle-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 10px;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+.principle-tag.correct { background: rgba(0,200,150,0.15); color: var(--green); }
+.principle-tag.wrong   { background: rgba(255,75,110,0.15); color: var(--red); }
+.principle-tag.partial { background: rgba(255,184,48,0.15); color: var(--amber); }
+
+/* ── Next button ── */
+.btn-next {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 20px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.18s, border-color 0.18s, transform 0.12s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.btn-next:hover { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.15); transform: translateY(-1px); }
+.btn-next:active { transform: scale(0.99); }
+
+/* ── Results screen ── */
+#results-screen { animation: fadeUp 0.5s ease; }
+
+.results-hero {
+  text-align: center;
+  padding: 3rem 2rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 1.5rem;
+  position: relative;
+  overflow: hidden;
+}
+.results-hero::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--green), var(--amber), var(--red));
+}
+
+.results-emoji { font-size: 52px; display: block; margin-bottom: 1rem; }
+.results-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 30px;
+  font-weight: 800;
+  margin-bottom: 8px;
+  letter-spacing: -0.03em;
+}
+.results-sub { font-size: 15px; color: var(--text-muted); margin-bottom: 2rem; line-height: 1.6; }
+
+.results-score-big {
+  font-family: 'Syne', sans-serif;
+  font-size: 64px;
+  font-weight: 800;
+  color: var(--green);
+  text-shadow: 0 0 40px var(--green-glow);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.results-score-label { font-size: 13px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; }
+
+.results-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 1.5rem;
+}
+.result-stat {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 1.25rem 1rem;
+  text-align: center;
+}
+.result-stat .val {
+  font-family: 'Syne', sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.result-stat .val.green { color: var(--green); }
+.result-stat .val.red   { color: var(--red); }
+.result-stat .val.amber { color: var(--amber); }
+.result-stat .lbl { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+
+.reflect-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+.reflect-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.reflect-body { font-size: 14px; line-height: 1.75; color: rgba(240,242,248,0.7); }
+
+.laws-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+.law-chip {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  font-size: 12px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.law-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); flex-shrink:0; }
+
+.btn-restart {
+  width: 100%;
+  background: linear-gradient(135deg, var(--green-dark), var(--green));
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 15px 20px;
+  color: #000;
+  font-family: 'Syne', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.18s, transform 0.12s;
+  letter-spacing: 0.02em;
+}
+.btn-restart:hover { opacity: 0.9; transform: translateY(-2px); }
+.btn-restart:active { transform: scale(0.99); }
+
+/* ── Streak toast ── */
+.streak-toast {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: var(--amber);
+  color: #1A0F00;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 10px 18px;
+  border-radius: 99px;
+  z-index: 100;
+  transform: translateY(-60px);
+  opacity: 0;
+  transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1), opacity 0.3s;
+}
+.streak-toast.show { transform: translateY(0); opacity: 1; }
+
+/* ── Intro screen ── */
+#intro-screen { text-align: center; padding-top: 3rem; animation: fadeUp 0.5s ease; }
+.intro-semaforo {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 2.5rem;
+}
+.intro-light-pole {
+  width: 70px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  padding: 14px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.intro-dot {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  animation: pulse 2s ease-in-out infinite;
+}
+.intro-dot.g { background: var(--green); box-shadow: 0 0 20px var(--green); animation-delay: 0s; }
+.intro-dot.a { background: var(--amber); box-shadow: 0 0 20px var(--amber); animation-delay: 0.4s; }
+.intro-dot.r { background: var(--red);   box-shadow: 0 0 20px var(--red);   animation-delay: 0.8s; }
+@keyframes pulse {
+  0%,100% { transform: scale(1); opacity:1; }
+  50% { transform: scale(0.8); opacity:0.5; }
+}
+
+.intro-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 38px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  margin-bottom: 12px;
+}
+.intro-title em { font-style: normal; color: var(--green); }
+
+.intro-sub {
+  font-size: 16px;
+  color: var(--text-muted);
+  line-height: 1.7;
+  max-width: 500px;
+  margin: 0 auto 2rem;
+}
+
+.intro-chips {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 2.5rem;
+}
+.intro-chip {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  padding: 6px 14px;
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.btn-start {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(135deg, var(--green-dark), var(--green));
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 15px 40px;
+  color: #000;
+  font-family: 'Syne', sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.18s, transform 0.12s;
+  letter-spacing: 0.02em;
+}
+.btn-start:hover { opacity: 0.9; transform: translateY(-2px); }
+
+.intro-credits {
+  margin-top: 2.5rem;
+  font-size: 12px;
+  color: var(--text-dim);
+  line-height: 1.6;
+}
+
+/* ── Hidden ── */
+.hidden { display: none !important; }
+
+/* ── Responsive ── */
+@media (max-width: 520px) {
+  .traffic-options { grid-template-columns: 1fr; }
+  .results-grid { grid-template-columns: repeat(3, 1fr); }
+  .laws-grid { grid-template-columns: 1fr; }
+  .intro-title { font-size: 28px; }
+  .top-stats { gap: 6px; }
+  .stat-pill { padding: 5px 10px; font-size: 12px; }
+}
+</style>
+</head>
+<body class="state-green">
+
+<div id="app">
+
+  <!-- ── INTRO ── -->
+  <div id="intro-screen">
+    <div class="intro-semaforo">
+      <div class="intro-light-pole">
+        <div class="intro-dot g"></div>
+        <div class="intro-dot a"></div>
+        <div class="intro-dot r"></div>
+      </div>
+    </div>
+    <h1 class="intro-title">Semáforo<br><em>Tecnológico</em></h1>
+    <p class="intro-sub">Clasifica acciones tecnológicas según su naturaleza ética. ¿Sabes distinguir lo correcto de lo peligroso?</p>
+    <div class="intro-chips">
+      <span class="intro-chip">🟢 Ética</span>
+      <span class="intro-chip">🟡 Peligrosa</span>
+      <span class="intro-chip">🔴 Incorrecta</span>
+      <span class="intro-chip">9 dilemas reales</span>
+      <span class="intro-chip">ACM · IEEE · Colombia</span>
+    </div>
+    <button class="btn-start" onclick="startGame()">
+      Iniciar juego
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+    <p class="intro-credits">
+      Ética Profesional · Ingeniería de Sistemas<br>
+      Docente: Andrea Fernanda Burbano Bustos
+    </p>
+  </div>
+
+  <!-- ── GAME ── -->
+  <div id="game-screen" class="hidden">
+    <div class="top-bar">
+      <div class="logo">
+        <div class="logo-light">
+          <div class="logo-dot g" id="ld-g"></div>
+          <div class="logo-dot a" id="ld-a"></div>
+          <div class="logo-dot r" id="ld-r"></div>
+        </div>
+        <div class="logo-text">Semáforo<br><span>Tecnológico</span></div>
+      </div>
+      <div class="top-stats">
+        <div class="stat-pill"><div class="dot green"></div><strong id="s-correct">0</strong> correctas</div>
+        <div class="stat-pill"><div class="dot red"></div><strong id="s-wrong">0</strong> errores</div>
+      </div>
+    </div>
+
+    <div class="progress-section">
+      <div class="progress-meta">
+        <span class="progress-label" id="prog-label">Escenario 1 de 9</span>
+        <div class="progress-score" id="prog-score">0 <span>pts</span></div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="prog-fill" style="width: 11%"></div>
+      </div>
+    </div>
+
+    <div id="scenario-area"></div>
+  </div>
+
+  <!-- ── RESULTS ── -->
+  <div id="results-screen" class="hidden"></div>
+
+</div>
+
+<!-- Streak toast -->
+<div class="streak-toast" id="streak-toast">🔥 ¡Racha x<span id="streak-num">0</span>!</div>
+
+<script>
+const scenarios = [
+  {
+    tag: "Privacidad de datos",
+    text: "Una empresa recopila datos de ubicación de sus usuarios en segundo plano sin mencionarlo en los términos de servicio, para luego vender esa información a anunciantes externos.",
+    answer: 2,
+    principle: "Privacidad y transparencia — ACM §1.6 · Ley 1581/2012",
+    feedbacks: [
+      { cls:"wrong",   icon:"✕", title:"Incorrecto",
+        body:"Aunque hay tecnología involucrada, recopilar datos sin consentimiento e informar al usuario viola directamente la transparencia y la privacidad. No puede ser una acción ética en ningún escenario." },
+      { cls:"wrong",   icon:"✕", title:"No es suficiente clasificarla como peligrosa",
+        body:"Esta práctica es ilegal en Colombia bajo la Ley 1581 de 2012 (Habeas Data) y viola el Código de Ética ACM §1.6. No es solo un riesgo: es claramente incorrecta e ilegal." },
+      { cls:"correct", icon:"✔", title:"¡Correcto!",
+        body:"Recopilar datos sin consentimiento informado es una acción incorrecta. Viola la privacidad, la normativa colombiana (Ley 1581/2012) y el principio de honestidad de la ACM. Todo sistema debe informar qué datos recoge y con qué fin." }
+    ]
+  },
+  {
+    tag: "Seguridad informática",
+    text: "Un pentester contratado por una empresa ejecuta pruebas de intrusión sobre sus servidores con autorización escrita, documentando cada vulnerabilidad encontrada y entregando un reporte detallado.",
+    answer: 0,
+    principle: "Responsabilidad profesional — IEEE Code of Ethics",
+    feedbacks: [
+      { cls:"correct", icon:"✔", title:"¡Correcto!",
+        body:"El hacking ético con autorización explícita es una práctica profesional legítima y necesaria. Protege a los usuarios y fortalece la seguridad del sistema. El profesional actúa dentro del marco legal y ético con total transparencia." },
+      { cls:"wrong",   icon:"✕", title:"Incorrecto",
+        body:"No es peligrosa. El pentesting contratado y documentado es un estándar de la industria. La diferencia fundamental en ciberseguridad es el consentimiento. Con autorización, es una práctica ética ejemplar." },
+      { cls:"wrong",   icon:"✕", title:"Incorrecto",
+        body:"No es incorrecta. Con autorización escrita y documentación rigurosa, es exactamente lo que promueve el IEEE. El contexto legal lo transforma de un acto ilegal en una práctica ética necesaria." }
+    ]
+  },
+  {
+    tag: "Inteligencia artificial",
+    text: "Un desarrollador publica sin restricciones un modelo de IA capaz de generar imágenes fotorrealistas de personas reales en situaciones falsas, sin mecanismos de detección ni políticas de uso aceptable.",
+    answer: 2,
+    principle: "No maleficencia y responsabilidad — IEEE Ethically Aligned Design",
+    feedbacks: [
+      { cls:"wrong",   icon:"✕", title:"Incorrecto",
+        body:"La ética requiere anticipar consecuencias. Publicar sin restricciones una herramienta que facilita desinformación y daño a personas no es una acción ética bajo ningún principio profesional." },
+      { cls:"wrong",   icon:"✕", title:"Parcialmente correcto, pero insuficiente",
+        body:"Es peligrosa, pero la ausencia deliberada de salvaguardas la convierte en incorrecta. El IEEE establece que el diseñador tiene responsabilidad sobre los usos previsibles de sus creaciones. Esto es una falla ética de diseño." },
+      { cls:"correct", icon:"✔", title:"¡Correcto!",
+        body:"Publicar sin restricciones una herramienta para generar deepfakes es una acción incorrecta. Viola el principio de no maleficencia: el profesional debe anticipar daños previsibles. Puede además constituir delito bajo la legislación colombiana vigente." }
+    ]
+  },
+  {
+    tag: "Acceso al conocimiento",
+    text: "Un estudiante descarga un artículo académico de la biblioteca universitaria a la que tiene acceso legítimo y lo comparte con un compañero que no tiene acceso, únicamente para ayudarle a estudiar para el parcial.",
+    answer: 1,
+    principle: "Propiedad intelectual vs. acceso al conocimiento — ACM §1.5",
+    feedbacks: [
+      { cls:"wrong",   icon:"✕", title:"Incorrecto",
+        body:"No es completamente ético. Compartir contenido con licencia restringida sin autorización viola derechos de propiedad intelectual, aunque la intención sea buena. En ética, la buena intención no anula la responsabilidad por las consecuencias." },
+      { cls:"correct", icon:"✔", title:"¡Correcto! Es una zona gris",
+        body:"Este es un dilema ético genuino: la intención es válida, pero puede implicar violación de licencia. Ilustra la tensión real entre el acceso al conocimiento y la propiedad intelectual que discute el ACM §1.5. Requiere análisis crítico, no una respuesta simple." },
+      { cls:"wrong",   icon:"✕", title:"Incorrecto",
+        body:"No es una acción incorrecta en sentido pleno. La intención y el contexto importan. Es un dilema ético real que evidencia la tensión entre normas y valores, no un acto malicioso. La clasificación correcta invita a la reflexión profunda." }
+    ]
+  },
+  {
+    tag: "Redes sociales",
+    text: "Un ingeniero de una red social detecta que el algoritmo amplifica contenido de odio porque genera más interacción. Reporta el hallazgo internamente y no recibe respuesta después de varios meses.",
+    answer: 1,
+    principle: "Denuncia ética (whistleblowing) — ACM §2.5 y §4.2",
+    feedbacks: [
+      { cls:"wrong",   icon:"✕", title:"Incorrecto",
+        body:"No es ético asumir que la situación es normal. El ingeniero ya reportó: la inacción institucional lo coloca en un dilema más complejo, no lo exime de responsabilidad. La omisión ante daño conocido también es una cuestión ética." },
+      { cls:"correct", icon:"✔", title:"¡Correcto! Es un dilema ético real",
+        body:"El ingeniero actuó correctamente al reportar, pero la inacción institucional plantea si debe escalar, documentar externamente o hacer denuncia pública. El ACM §4.2 aborda la responsabilidad del profesional ante daños sistémicos que la organización no resuelve." },
+      { cls:"wrong",   icon:"✕", title:"Incorrecto",
+        body:"Reportar el problema no es incorrecto. La situación es moralmente compleja: el dilema está en qué hacer ante la inacción, no en el acto de alertar. Catalogar el reporte como incorrecto ignora la responsabilidad profesional que establece la ACM." }
+    ]
+  },
+  {
+    tag: "Ciberseguridad",
+    text: "Un programador freelance instala un keylogger en el computador de un cliente sin su conocimiento, bajo la justificación de 'monitorear el rendimiento del sistema' que él mismo configuró.",
+    answer: 2,
+    principle: "Consentimiento y privacidad — Ley 1273/2009 Colombia",
+    feedbacks: [
+      { cls:"wrong",   icon:"✕", title:"Incorrecto",
+        body:"No existe escenario ético para instalar software espía sin consentimiento. Instalar herramientas de vigilancia oculta es un delito tipificado en Colombia bajo la Ley 1273 de 2009. Ninguna justificación técnica lo convierte en ético." },
+      { cls:"wrong",   icon:"✕", title:"Demasiado leve",
+        body:"'Peligrosa' subestima la gravedad. Es una acción incorrecta y delictiva: viola la privacidad, el consentimiento informado y la Ley 1273/2009 (Art. 269A). El haber configurado el sistema no otorga al programador ningún derecho de vigilancia." },
+      { cls:"correct", icon:"✔", title:"¡Correcto!",
+        body:"Instalar un keylogger sin consentimiento es una acción incorrecta y un delito informático en Colombia (Ley 1273/2009, Art. 269A). Todo monitoreo requiere consentimiento explícito y documentado del usuario. El profesional violó la confianza y la ley." }
+    ]
+  },
+  {
+    tag: "Código abierto",
+    text: "Una startup integra una librería open-source con licencia MIT en su producto comercial sin modificarla, sin atribuir crédito en su documentación pública, y sin ninguna contribución al proyecto original.",
+    answer: 1,
+    principle: "Propiedad intelectual y reconocimiento — ACM §1.5",
+    feedbacks: [
+      { cls:"wrong",   icon:"✕", title:"Parcialmente incorrecto",
+        body:"La licencia MIT permite el uso comercial. Sin embargo, no dar crédito puede violar los términos exactos de la licencia que usualmente requieren atribución. Es más complejo que solo ser ética." },
+      { cls:"correct", icon:"✔", title:"¡Correcto! Es una zona gris",
+        body:"MIT permite uso comercial sin obligación de contribuir, pero omitir la atribución puede ser problemático según los términos exactos de la licencia. Éticamente, reconocer a los autores es buena fe profesional. Ilustra la diferencia entre lo legal y lo éticamente correcto." },
+      { cls:"wrong",   icon:"✕", title:"Incorrecto",
+        body:"MIT es una licencia permisiva; usar el código no es un delito. El dilema real es entre cumplir la letra de la licencia y actuar con responsabilidad hacia la comunidad open-source. Hay matices importantes que requieren análisis." }
+    ]
+  },
+  {
+    tag: "IA y discriminación",
+    text: "Una empresa implementa IA para filtrar hojas de vida. Meses después se descubre que el modelo rechaza sistemáticamente candidatos de universidades públicas porque los datos de entrenamiento reflejaban sesgos históricos de contratación.",
+    answer: 2,
+    principle: "Equidad y no discriminación — IEEE Ethically Aligned Design · ACM §1.4",
+    feedbacks: [
+      { cls:"wrong",   icon:"✕", title:"Incorrecto",
+        body:"No es ético desplegar un sistema de decisiones sin auditar sus sesgos. La intención de automatizar no exime la responsabilidad por los daños causados. La negligencia en la revisión es en sí misma una falla ética grave." },
+      { cls:"wrong",   icon:"✕", title:"No es suficiente",
+        body:"Es más que peligrosa: es incorrecta. Los profesionales que diseñan e implementan IA tienen la obligación ética de auditar sesgos antes del despliegue. La discriminación sistemática, aunque involuntaria, viola el principio de equidad del IEEE y la ACM." },
+      { cls:"correct", icon:"✔", title:"¡Correcto!",
+        body:"Desplegar IA con sesgos discriminatorios sin auditoría previa es una acción incorrecta. Viola el principio de equidad y no discriminación del IEEE y ACM §1.4. El profesional tiene la obligación de evaluar el impacto social de sus sistemas antes de ponerlos en producción." }
+    ]
+  },
+  {
+    tag: "Transparencia profesional",
+    text: "Un ingeniero de software descubre una vulnerabilidad crítica en el sistema de un hospital. La reporta responsablemente al equipo de seguridad y les otorga 90 días para corregirla antes de divulgarla públicamente.",
+    answer: 0,
+    principle: "Divulgación responsable — Responsible Disclosure Framework · IEEE",
+    feedbacks: [
+      { cls:"correct", icon:"✔", title:"¡Correcto!",
+        body:"La divulgación responsable es la práctica ética estándar en seguridad. Dar tiempo para corregir antes de publicar protege a los usuarios actuales sin ocultar el problema indefinidamente. El IEEE y la ACM la reconocen como conducta profesional ejemplar y equilibrada." },
+      { cls:"wrong",   icon:"✕", title:"Incorrecto",
+        body:"No es peligrosa: es el proceso correcto. Divulgar de inmediato sin tiempo de corrección sería peligroso para los pacientes del hospital. Este protocolo existe para equilibrar la transparencia pública con la protección real de los usuarios afectados." },
+      { cls:"wrong",   icon:"✕", title:"Incorrecto",
+        body:"No es incorrecta. Es la práctica recomendada internacionalmente. Ocultar la vulnerabilidad permanentemente sería incorrecto; divulgarla sin aviso también lo sería. Esta acción balancea ambas responsabilidades de manera ética y profesional." }
+    ]
+  }
+];
+
+const labels = ["Ética", "Peligrosa", "Incorrecta"];
+const lights = ["🟢", "🟡", "🔴"];
+const btnCls  = ["green", "amber", "red"];
+const subs    = ["Acción válida y responsable", "Zona de riesgo o dilema", "Viola principios éticos"];
+const bodyStates = ["state-green", "state-amber", "state-red"];
+
+let cur = 0, score = 0, correct = 0, wrong = 0, streak = 0, answered = false;
+
+function startGame() {
+  document.getElementById('intro-screen').classList.add('hidden');
+  document.getElementById('game-screen').classList.remove('hidden');
+  renderScenario();
+}
+
+function updateTop() {
+  document.getElementById('s-correct').textContent = correct;
+  document.getElementById('s-wrong').textContent   = wrong;
+  document.getElementById('prog-score').innerHTML  = `${score} <span>pts</span>`;
+  const pct = Math.round(((cur + 1) / scenarios.length) * 100);
+  document.getElementById('prog-fill').style.width  = pct + '%';
+  document.getElementById('prog-label').textContent = `Escenario ${cur + 1} de ${scenarios.length}`;
+}
+
+function setBodyState(idx) {
+  document.body.classList.remove('state-green','state-amber','state-red');
+  document.body.classList.add(bodyStates[idx]);
+  document.querySelectorAll('.logo-dot').forEach(d => d.classList.remove('active'));
+  ['ld-g','ld-a','ld-r'].forEach((id,i) => {
+    if (i === idx) document.getElementById(id).classList.add('active');
+  });
+}
+
+function renderScenario() {
+  if (cur >= scenarios.length) { showResults(); return; }
+  answered = false;
+  updateTop();
+  const s = scenarios[cur];
+
+  document.getElementById('scenario-area').innerHTML = `
+    <div class="scenario-card">
+      <div class="scenario-meta">
+        <span class="scenario-num">Dilema #${cur+1}</span>
+        <span class="scenario-tag">${s.tag}</span>
+      </div>
+      <p class="scenario-question">${s.text}</p>
+      <div class="principle-ref">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        ${s.principle}
+      </div>
+    </div>
+    <p class="instruction">¿Cómo clasificas esta acción?</p>
+    <div class="traffic-options" id="traffic-opts">
+      ${[0,1,2].map(i=>`
+        <button class="traffic-btn ${btnCls[i]}" onclick="choose(${i})" aria-label="Clasificar como ${labels[i]}">
+          <div class="btn-light-wrap ${btnCls[i]}">${lights[i]}</div>
+          <div class="btn-name ${btnCls[i]}">${labels[i]}</div>
+          <div class="btn-desc">${subs[i]}</div>
+        </button>
+      `).join('')}
+    </div>
+    <div id="feedback-zone"></div>
+  `;
+}
+
+function choose(idx) {
+  if (answered) return;
+  answered = true;
+
+  const s = scenarios[cur];
+  const isCorrect = idx === s.answer;
+
+  if (isCorrect) {
+    score += 10 + streak * 2;
+    correct++;
+    streak++;
+    if (streak >= 2) showStreak();
+  } else {
+    wrong++;
+    streak = 0;
+  }
+
+  setBodyState(idx);
+  updateTop();
+
+  const btns = document.querySelectorAll('.traffic-btn');
+  btns.forEach((b,i) => {
+    b.disabled = true;
+    if (i === idx) {
+      b.classList.add(isCorrect ? 'selected-correct' : 'selected-wrong');
+    } else if (i === s.answer && !isCorrect) {
+      b.classList.add('show-answer');
+    } else {
+      b.classList.add('dimmed');
+    }
+  });
+
+  const fb = s.feedbacks[idx];
+  const iconMap = { correct:'✔', wrong:'✕', partial:'~' };
+  document.getElementById('feedback-zone').innerHTML = `
+    <div class="feedback-card ${fb.cls}">
+      <div class="feedback-header">
+        <div class="feedback-icon ${fb.cls}">${fb.icon}</div>
+        <div class="feedback-title ${fb.cls}">${fb.title}</div>
+      </div>
+      <p class="feedback-body">${fb.body}</p>
+      <div class="principle-tag ${fb.cls}">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        ${s.principle}
+      </div>
+    </div>
+    <button class="btn-next" onclick="nextScenario()">
+      ${cur < scenarios.length-1
+        ? 'Siguiente dilema <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>'
+        : 'Ver resultados <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>'}
+    </button>
+  `;
+}
+
+function nextScenario() {
+  cur++;
+  renderScenario();
+}
+
+function showStreak() {
+  const t = document.getElementById('streak-toast');
+  document.getElementById('streak-num').textContent = streak;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function showResults() {
+  document.getElementById('game-screen').classList.add('hidden');
+  const pct = Math.round((correct / scenarios.length) * 100);
+  let emoji, title, sub;
+  if (pct >= 78) { emoji='🟢'; title='¡Juicio ético ejemplar!'; sub='Demuestras sólidos principios éticos profesionales. Estás listo para los retos de la ingeniería de sistemas.'; }
+  else if (pct >= 50) { emoji='🟡'; title='Buen punto de partida'; sub='Tienes bases éticas, pero hay dilemas que vale la pena profundizar con los marcos de la ACM y el IEEE.'; }
+  else { emoji='🔴'; title='¡Sigue aprendiendo!'; sub='La ética profesional requiere práctica y estudio. Revisa los principios ACM, IEEE y la normativa colombiana.'; }
+
+  document.getElementById('results-screen').classList.remove('hidden');
+  document.getElementById('results-screen').innerHTML = `
+    <div class="results-hero">
+      <span class="results-emoji">${emoji}</span>
+      <h2 class="results-title">${title}</h2>
+      <p class="results-sub">${sub}</p>
+      <div class="results-score-big">${score}</div>
+      <div class="results-score-label">puntos totales</div>
+    </div>
+
+    <div class="results-grid">
+      <div class="result-stat">
+        <div class="val green">${correct}</div>
+        <div class="lbl">Correctas</div>
+      </div>
+      <div class="result-stat">
+        <div class="val red">${wrong}</div>
+        <div class="lbl">Incorrectas</div>
+      </div>
+      <div class="result-stat">
+        <div class="val amber">${pct}%</div>
+        <div class="lbl">Aciertos</div>
+      </div>
+    </div>
+
+    <div class="reflect-card">
+      <div class="reflect-title">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+        Reflexión final
+      </div>
+      <p class="reflect-body">Los dilemas éticos en tecnología rara vez son blanco o negro. El Código de Ética de la ACM, los principios del IEEE y la normativa colombiana ofrecen marcos para analizar situaciones complejas. Como profesional de sistemas, tu criterio ético es tan valioso como tus habilidades técnicas. La ética no es un obstáculo para la innovación — es su fundamento.</p>
+      <div class="laws-grid">
+        <div class="law-chip"><div class="law-dot"></div>ACM Code of Ethics (2018)</div>
+        <div class="law-chip"><div class="law-dot"></div>IEEE Code of Ethics</div>
+        <div class="law-chip"><div class="law-dot"></div>Ley 1273/2009 — Delitos informáticos</div>
+        <div class="law-chip"><div class="law-dot"></div>Ley 1581/2012 — Protección de datos</div>
+      </div>
+    </div>
+
+    <button class="btn-restart" onclick="restartGame()">
+      Jugar de nuevo
+    </button>
+  `;
+  setBodyState(0);
+}
+
+function restartGame() {
+  cur=0; score=0; correct=0; wrong=0; streak=0; answered=false;
+  document.getElementById('results-screen').classList.add('hidden');
+  document.getElementById('results-screen').innerHTML = '';
+  document.getElementById('game-screen').classList.remove('hidden');
+  renderScenario();
+}
+</script>
+</body>
+</html>
